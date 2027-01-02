@@ -176,7 +176,7 @@ function halaman(baris, waktu) {
   th, td { box-sizing: border-box; padding: 0; border: solid #c8c8c8; border-width: 0 1px 1px 0; }
   th { position: sticky; top: 0; z-index: 1; height: 32px; background: #1f5a96; color: #fff; border: 1px solid #a2a2a2; font: 700 16px Raleway, Arial, sans-serif; font-variant-numeric: lining-nums; text-align: center; }
   thead tr:nth-child(2) th { top: 32px; }
-  td { height: 30px; text-align: center; font-family: Lato, Arial, sans-serif; }
+  td { height: 32px; text-align: center; font-family: Lato, Arial, sans-serif; }
   td:first-child { border-left-width: 1px; }
   th.tgl, td.tgl { text-align: left; padding-left: 6px; }
   td.tgl { font-size: 13px; font-weight: 400; color: #777; line-height: 1.1; white-space: nowrap; }
