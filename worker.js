@@ -124,6 +124,23 @@ function kotak(angka) {
   return isi.map((d, i) => `<td class="${i === 4 ? "sep" : "num"}">${d}</td>`).join("");
 }
 
+// Tiga digit dengan frekuensi kemunculan tertinggi pada bagian akhir hasil.
+function hotNumber(baris, panjang) {
+  const frekuensi = Array(10).fill(0);
+  for (const b of baris) {
+    for (const hasil of b.hasil) {
+      if (!/^\d{4}$/.test(hasil)) continue;
+      for (const digit of hasil.slice(-panjang)) frekuensi[Number(digit)]++;
+    }
+  }
+  return frekuensi
+    .map((jumlah, digit) => ({ digit, jumlah }))
+    .sort((a, b) => b.jumlah - a.jumlah || a.digit - b.digit)
+    .slice(0, 3)
+    .map(x => x.digit)
+    .join("");
+}
+
 // Waktu data terakhir disimpan (pasaran mana pun), WIB
 function lastUpdate(waktu) {
   if (!waktu) return "-";
@@ -182,9 +199,11 @@ function halaman(baris, waktu) {
   td.tgl { font-size: 13px; font-weight: 400; color: #777; line-height: 1.1; white-space: nowrap; }
   td.num { font-size: 17px; font-weight: 900; }
   td.sep { font-size: 13px; color: #a2a2a2; }
-  tbody tr:nth-last-child(5n+1) td { background: #ececec; }
+  tbody tr:not(.ruang-kosong):nth-last-child(5n+2) td { background: #ececec; }
   .ruang-kosong td { height: 32px; background: #fff !important; border: 0 !important; }
   footer { flex: none; padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px)); text-align: center; line-height: 1.6; font-family: Raleway, Arial, sans-serif; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+  .hot { font-size: 10px; color: #000; white-space: nowrap; }
+  .hot span { color: #1e63d6; font-weight: 700; }
   .hak { font-size: 12px; color: #444; }
   .update { font-size: 10px; color: #1e63d6; }
 </style>
@@ -206,6 +225,7 @@ function halaman(baris, waktu) {
     </div>
   </div>
   <footer>
+    <div class="hot">Hot 🔥 Number : 2D = <span>${hotNumber(baris, 2)}</span> • 3D = <span>${hotNumber(baris, 3)}</span> • 4D = <span>${hotNumber(baris, 4)}</span></div>
     <div class="hak">&copy; AngMa . All Rights Reserved</div>
     <div class="update">\u26A0\uFE0F Last Update : ${lastUpdate(waktu)} \u26A0\uFE0F</div>
   </footer>
