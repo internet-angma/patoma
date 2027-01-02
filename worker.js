@@ -202,7 +202,7 @@ function halaman(baris, waktu) {
   tbody tr:not(.ruang-kosong):nth-last-child(5n+2) td { background: #ececec; }
   .ruang-kosong td { height: 32px; background: #fff !important; border: 0 !important; }
   footer { flex: none; padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px)); text-align: center; line-height: 1.6; font-family: Raleway, Arial, sans-serif; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
-  .hot { font-size: 10px; color: #000; white-space: nowrap; }
+  .hot { font-size: 13px; color: #000; white-space: nowrap; }
   .hot span { color: #1e63d6; font-weight: 700; }
   .hak { font-size: 12px; color: #444; }
   .update { font-size: 10px; color: #1e63d6; }
@@ -286,15 +286,37 @@ function halaman(baris, waktu) {
   box.addEventListener("touchend", selesai);
   box.addEventListener("touchcancel", selesai);
 
-  // ===== Warna penanda (seperti pai), disimpan per tanggal dan kolom =====
+  // ===== Warna penanda per kelompok hasil (5 sel), disimpan per tanggal =====
   const NAMA_WARNA = ["Tosca", "Kuning Muda", "Hijau", "Pink", "Biru", "Ungu", "Merah"];
   const palet = document.getElementById("palette");
   let warnaAktif = -1, TANDA = {};
-  try { TANDA = JSON.parse(localStorage.getItem("patomaTanda")) || {}; } catch (e) {}
+  try { TANDA = JSON.parse(localStorage.getItem("patomaTanda")) || {}; } catch (e) { TANDA = {}; }
   const simpan = () => { try { localStorage.setItem("patomaTanda", JSON.stringify(TANDA)); } catch (e) {} };
-  const kunci = td => td.parentNode.cells[0].lastChild.textContent + "|" + td.cellIndex;
-  const sel = () => tabel.querySelectorAll("tbody td:not(.tgl)");
+  const awalKelompok = td => Math.floor((td.cellIndex - 1) / 5) * 5 + 1;
+  const kunci = td => td.parentNode.cells[0].lastChild.textContent + "|" + awalKelompok(td);
+  const sel = () => tabel.querySelectorAll("tbody tr:not(.ruang-kosong) td:not(.tgl)");
+  const anggota = td => {
+    const awal = awalKelompok(td);
+    return [...td.parentNode.cells].slice(awal, awal + 5);
+  };
   const bersihkan = td => NAMA_WARNA.forEach((n, i) => td.classList.remove("c" + i));
+  const warnaiKelompok = (td, warna) => anggota(td).forEach(sel => {
+    bersihkan(sel);
+    if (warna !== undefined) sel.classList.add("c" + warna);
+  });
+
+  // Normalisasi penanda lama yang sebelumnya tersimpan per sel menjadi per kelompok.
+  const tandaLama = TANDA;
+  TANDA = {};
+  Object.entries(tandaLama).forEach(([k, w]) => {
+    const pisah = k.lastIndexOf("|");
+    if (pisah < 0) return;
+    const tanggal = k.slice(0, pisah), kolom = Number(k.slice(pisah + 1));
+    if (!Number.isInteger(kolom) || kolom < 1 || kolom > 30 || !Number.isInteger(w) || w < 0 || w > 6) return;
+    const awal = Math.floor((kolom - 1) / 5) * 5 + 1;
+    TANDA[tanggal + "|" + awal] = w;
+  });
+  simpan();
 
   [1, 0, 2, 3, 4, 5, 6].forEach(i => { // Kuning dulu, lalu Tosca
     const b = document.createElement("button");
@@ -308,21 +330,26 @@ function halaman(baris, waktu) {
     });
     palet.appendChild(b);
   });
-  sel().forEach(td => { const w = TANDA[kunci(td)]; if (w !== undefined) td.classList.add("c" + w); });
+  sel().forEach(td => {
+    const w = TANDA[kunci(td)];
+    if (w !== undefined) warnaiKelompok(td, w);
+  });
 
   tabel.tBodies[0].addEventListener("click", e => {
     const td = e.target.closest("td");
-    if (!td || td.classList.contains("tgl") || warnaAktif < 0) return;
+    if (!td || td.classList.contains("tgl") || td.parentNode.classList.contains("ruang-kosong") || warnaAktif < 0) return;
     const k = kunci(td), matikan = TANDA[k] === warnaAktif;
-    bersihkan(td);
+    warnaiKelompok(td, matikan ? undefined : warnaAktif);
     if (matikan) delete TANDA[k];
-    else { TANDA[k] = warnaAktif; td.classList.add("c" + warnaAktif); }
+    else TANDA[k] = warnaAktif;
     simpan();
   });
   document.getElementById("reset").addEventListener("click", () => {
     TANDA = {};
+    warnaAktif = -1;
     simpan();
     sel().forEach(bersihkan);
+    palet.querySelectorAll(".swatch").forEach(x => x.classList.remove("aktif"));
   });
 </script>
 </body>
