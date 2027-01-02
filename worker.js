@@ -183,6 +183,7 @@ function halaman(baris, waktu) {
   td.num { font-size: 17px; font-weight: 900; }
   td.sep { font-size: 13px; color: #a2a2a2; }
   tbody tr:nth-last-child(5n+1) td { background: #ececec; }
+  .ruang-kosong td { height: 32px; background: #fff !important; border: 0 !important; }
   footer { flex: none; padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px)); text-align: center; line-height: 1.6; font-family: Raleway, Arial, sans-serif; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
   .hak { font-size: 12px; color: #444; }
   .update { font-size: 10px; color: #1e63d6; }
@@ -200,7 +201,7 @@ function halaman(baris, waktu) {
         <tr><th class="tgl">Day</th><th colspan="30">Result</th></tr>
         <tr><th class="tgl">Date</th>${jam}</tr>
       </thead>
-      <tbody>${isi}</tbody>
+      <tbody>${isi}<tr class="ruang-kosong">${'<td></td>'.repeat(31)}</tr></tbody>
     </table>
     </div>
   </div>
